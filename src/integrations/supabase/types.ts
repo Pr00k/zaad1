@@ -16,19 +16,20 @@ export type Database = {
     Tables: {
       financial_states: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           revision: number
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           revision?: number
           updated_at?: string
           user_id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           revision?: number
           updated_at?: string
           user_id?: string
@@ -44,6 +45,7 @@ export type Database = {
           updated_at: string
           use_google_avatar: boolean
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string

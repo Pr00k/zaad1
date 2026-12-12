@@ -29,6 +29,13 @@
       "when": 1795460155821,
       "tag": "0003_lock_signup_helper",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797058775729,
+      "tag": "0004_optimize_owner_policy_identity",
+      "breakpoints": true
     }
   ]
 }

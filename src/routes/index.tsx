@@ -6,6 +6,7 @@ import { useT, greetingKey } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { useMoney, useZad } from "@/lib/store";
 import { localDateStr } from "@/lib/reminders";
+import { balanceHistory } from "@/lib/balance-history";
 import { TxForm } from "@/components/zad/forms";
 import { TxRow } from "@/components/zad/TxRow";
 import { Empty, Section, vaultName } from "@/components/zad/ui";
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Dashboard() {
-  const { t, lang } = useT();
+  const { t, lang, dir } = useT();
   const { profile, photo } = useAuth();
   const money = useMoney();
   const { vaults, txs, goals, settings } = useZad();
@@ -53,15 +54,8 @@ function Dashboard() {
     }),
   });
 
-  const chart = useMemo(() => {
-    const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return localDateStr(d); });
-    const net = (tx: { type: string; amount: number }) => (tx.type === "income" ? tx.amount : tx.type === "expense" ? -tx.amount : 0);
-    let run = txs.filter((x) => x.date < days[0]!).reduce((a, x) => a + net(x), 0);
-    return days.map((d) => {
-      run += txs.filter((x) => x.date === d).reduce((a, x) => a + net(x), 0);
-      return { d: new Date(d).toLocaleDateString(lang === "ar" ? "ar-IQ" : lang, { weekday: "short" }), v: run };
-    });
-  }, [txs, lang]);
+  const chart = useMemo(() => balanceHistory(txs, total), [txs, total]);
+  const locale = lang === "ar" ? "ar-IQ" : lang;
 
   const month = localDateStr().slice(0, 7);
   const mIn = txs.filter((x) => x.type === "income" && x.date.startsWith(month)).reduce((a, x) => a + x.amount, 0);
@@ -96,7 +90,8 @@ function Dashboard() {
           <div className="rounded-2xl bg-background/30 p-3"><p className="text-xs text-muted-foreground">{t.earned} · {t.thisMonth}</p><p className="font-display font-semibold text-success">{money(mIn)}</p></div>
           <div className="rounded-2xl bg-background/30 p-3"><p className="text-xs text-muted-foreground">{t.spent} · {t.thisMonth}</p><p className="font-display font-semibold">{money(mOut)}</p></div>
         </div>
-        <div className="mt-4 h-24" dir="ltr">
+        <p className="mt-4 text-xs text-muted-foreground">{t.last7}</p>
+        <div className="mt-2 h-24" dir="ltr">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chart} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
               <defs>
@@ -105,12 +100,18 @@ function Dashboard() {
                   <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="d" tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 12 }} labelStyle={{ color: "var(--muted-foreground)" }} formatter={(v: number) => [money(v), t.total]} />
+              <XAxis dataKey="date" hide reversed={dir === "rtl"} padding={{ left: 20, right: 20 }} />
+              <Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, direction: dir }} labelStyle={{ color: "var(--muted-foreground)" }} labelFormatter={(value) => chart.find(p => p.date === value)?.day.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }) ?? value} formatter={(v: number) => [money(v), t.total]} />
               <Area type="monotone" dataKey="v" stroke="var(--primary)" strokeWidth={2} fill="url(#g)" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
+        <ol className="grid grid-cols-7 text-center" dir={dir} aria-label={t.last7}>
+          {chart.map((point, index) => <li key={point.date} className="min-w-0 text-[10px] leading-5 text-muted-foreground" title={point.day.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}>
+            <span className={index === 6 ? "font-semibold text-primary" : ""}>{index === 6 ? t.today : point.day.toLocaleDateString(locale, { weekday: "short" }).replace(/^ال/, "")}</span>
+            <time dateTime={point.date} className="block">{point.day.toLocaleDateString(locale, { day: "numeric", month: "numeric" })}</time>
+          </li>)}
+        </ol>
       </section>
 
       <div className="mt-5 grid grid-cols-4 gap-2.5">

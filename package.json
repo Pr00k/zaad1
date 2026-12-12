@@ -11,7 +11,12 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "mobile:install": "bun install --cwd mobile --frozen-lockfile",
+    "mobile:sync": "bun run --cwd mobile sync",
+    "mobile:android": "bun run --cwd mobile android",
+    "mobile:ios": "bun run --cwd mobile ios",
+    "mobile:apk": "bun run --cwd mobile apk:debug"
   },
   "overrides": {
     "rolldown": "1.2.1"

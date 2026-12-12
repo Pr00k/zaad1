@@ -17,3 +17,6 @@
 - Register browser-local tools in the owning screen with useWebMCP and static fail-open telemetry; keep them separate from the remote MCP catalog.
 - Preserve canonical local consent return paths across password, signup and Google login so authorization requests survive sign-in.
 - Installment plans live in the financial snapshot and record each payment as an expense transaction linked by installment index, so undo, sync and duplicate-payment protection stay consistent.
+- Reconstruct balance history backward from actual vault balances in hundredths using local dates, including goal deductions; render all seven days and reverse the timeline for RTL languages.
+- Keep native Capacitor dependencies and generated Android/iOS projects isolated in mobile; the shell loads the HTTPS published app because SSR and MCP require hosted server execution. Never embed private credentials or weaken WebView transport security.
+- Use manifest-only home-screen installation; do not add an offline service worker without explicit offline-shell requirements.

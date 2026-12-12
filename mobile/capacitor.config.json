@@ -1,0 +1,12 @@
+{
+  "appId": "com.zad.app",
+  "appName": "زاد",
+  "webDir": "www",
+  "server": {
+    "url": "https://zaad1.lovable.app",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

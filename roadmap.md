@@ -14,3 +14,7 @@
 - [x] Confirm all-vault expenses and add exact all-vault goal funding
 - [x] Add monthly installment plans, vault selection, payment history and advance alerts
 - [x] Verify installment persistence, payment safety and desktop/mobile flows
+- [x] Correct all seven balance-history days, local dates, and RTL chronology; verify on mobile
+- [x] Optimize owner policies without changing access rights
+- [x] Add installable web metadata and isolated Android/iOS build projects with documented signing requirements
+- [ ] Compile and test signed native binaries: requires Android SDK/JDK and macOS/Xcode with signing credentials
