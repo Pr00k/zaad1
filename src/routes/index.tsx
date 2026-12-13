@@ -107,9 +107,10 @@ function Dashboard() {
           </ResponsiveContainer>
         </div>
         <ol className="grid grid-cols-7 text-center" dir={dir} aria-label={t.last7}>
-          {chart.map((point, index) => <li key={point.date} className="min-w-0 text-[10px] leading-5 text-muted-foreground" title={point.day.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}>
-            <span className={index === 6 ? "font-semibold text-primary" : ""}>{index === 6 ? t.today : point.day.toLocaleDateString(locale, { weekday: "short" }).replace(/^ال/, "")}</span>
-            <time dateTime={point.date} className="block">{point.day.toLocaleDateString(locale, { day: "numeric", month: "numeric" })}</time>
+          {chart.map((point, index) => <li key={point.date} aria-current={index === 6 ? "date" : undefined} className="min-w-0 text-[10px] leading-5 text-muted-foreground" title={point.day.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}>
+            <span className={index === 6 ? "font-semibold text-primary" : ""}>{point.day.toLocaleDateString(locale, { weekday: "short" })}</span>
+            <time dateTime={point.date} className={index === 6 ? "block font-semibold text-primary" : "block"}>{point.day.toLocaleDateString(locale, { day: "numeric", month: "numeric" })}</time>
+            <span aria-hidden="true" className="flex h-2 items-center justify-center">{index === 6 && <span className="size-1.5 rounded-full bg-primary" />}</span>
           </li>)}
         </ol>
       </section>

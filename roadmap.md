@@ -18,3 +18,4 @@
 - [x] Optimize owner policies without changing access rights
 - [x] Add installable web metadata and isolated Android/iOS build projects with documented signing requirements
 - [ ] Compile and test signed native binaries: requires Android SDK/JDK and macOS/Xcode with signing credentials
+- [x] Keep all seven weekday names visible and mark the current day without replacing its name
