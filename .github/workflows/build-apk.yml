@@ -1,0 +1,79 @@
+name: Build Android APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Build downloadable debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install required Android platform
+        run: |
+          set -euo pipefail
+          sdk_version=$(awk '/compileSdkVersion[[:space:]]*=/ { print $3 }' mobile/android/variables.gradle)
+          [[ "$sdk_version" =~ ^[0-9]+$ ]] || { echo "Invalid compileSdkVersion"; exit 1; }
+          sdkmanager "platform-tools" "platforms;android-${sdk_version}"
+
+      - name: Set up Gradle caching and wrapper validation
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install locked mobile dependencies
+        run: bun install --cwd mobile --frozen-lockfile
+
+      - name: Synchronize Capacitor Android
+        working-directory: mobile
+        run: bunx --no-install cap sync android
+
+      - name: Build debug APK
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --max-workers=2 assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: zad-android-debug-${{ github.run_number }}
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish download instructions
+        run: |
+          {
+            echo '## Zad Android APK'
+            echo 'Download the APK ZIP from **Artifacts** on this workflow run, extract it, and install app-debug.apk on Android.'
+            echo 'This APK is debug-signed for testing, not a store release. It loads the published HTTPS app and requires internet.'
+          } >> "$GITHUB_STEP_SUMMARY"

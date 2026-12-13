@@ -2,6 +2,16 @@
 
 توجد مشاريع أندرويد وآيفون فعلية هنا باستخدام Capacitor 9.2.0، مع بقاء نسخة الويب في المشروع الرئيسي.
 
+## Automatic APK builds with GitHub Actions
+
+The workflow in `.github/workflows/build-apk.yml` builds a debug-signed Android APK on every push to the connected GitHub repository. You can also open **Actions → Build Android APK → Run workflow** to start it manually on a branch containing the workflow.
+
+After a successful run, download **zad-android-debug-<run number>** from the run's **Artifacts** section, extract the ZIP, and install `app-debug.apk` on an Android device. Artifacts remain available for 14 days. GitHub Actions must be enabled for the repository; manual runs require the workflow to exist on its default branch.
+
+The workflow uses Java 21, Bun 1.4.5, the committed mobile lockfile, the existing Gradle wrapper, and the Android platform specified in `android/variables.gradle`. It synchronizes only Android and does not change financial features or build the hosted web server into the APK. No release keystore or private credentials are required. Debug signing is for testing; production APK/AAB distribution still needs your own signing key. Updating the hosted app still requires publishing it separately.
+
+This workflow has been validated locally, but a successful APK compilation must be confirmed by running it in GitHub with its Android toolchain.
+
 ## طبيعة نسخة الهاتف وحدودها
 
 - تفتح النسخة التطبيق المنشور عبر HTTPS: `https://zaad1.lovable.app`؛ انشر آخر التعديلات قبل تجربة الهاتف.

@@ -20,3 +20,4 @@
 - Reconstruct balance history backward from actual vault balances in hundredths using local dates, including goal deductions; render all seven days and reverse the timeline for RTL languages.
 - Keep native Capacitor dependencies and generated Android/iOS projects isolated in mobile; the shell loads the HTTPS published app because SSR and MCP require hosted server execution. Never embed private credentials or weaken WebView transport security.
 - Use manifest-only home-screen installation; do not add an offline service worker without explicit offline-shell requirements.
+- Build Android CI from the isolated mobile lockfile and Gradle wrapper, syncing only Android and uploading a debug-signed APK; this preserves hosted features without requiring production signing secrets.
