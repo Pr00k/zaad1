@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           sdk_version=$(awk '/compileSdkVersion[[:space:]]*=/ { print $3 }' mobile/android/variables.gradle)
-          [[ "$sdk_version" =~ ^[0-9]+$ ]] || { echo "Invalid compileSdkVersion"; exit 1; }
+          [[ "$sdk_version" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "Invalid compileSdkVersion"; exit 1; }
           sdkmanager "platform-tools" "platforms;android-${sdk_version}"
 
       - name: Set up Gradle caching and wrapper validation
