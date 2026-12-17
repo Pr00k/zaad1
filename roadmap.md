@@ -23,3 +23,5 @@
 
 - [x] Add consent-based authenticated receipt scanning with editable review and unchanged financial save rules
 - [x] Verify scanner security, tests, phone layout and documented published/native update limits
+
+- [ ] Replace manual installment months with total, optional down payment and monthly payment; verify exact payoff, legacy data and mobile flow

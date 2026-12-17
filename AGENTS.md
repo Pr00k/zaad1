@@ -23,3 +23,5 @@
 - Build Android CI from the isolated mobile lockfile and Gradle wrapper, syncing only Android and uploading a debug-signed APK; this preserves hosted features without requiring production signing secrets.
 - Receipt scanning uses an authenticated server function with validated image/consent and streamed structured AI output; keep the editable review separate from financial writes to prevent unintended deductions.
 - Receipt images are resized locally and sent only after explicit provider consent, never persisted; currency mismatches must not copy amounts or convert money implicitly.
+
+- Calculate new installment durations from total minus previously paid down payment in hundredths; cap the final payment at the exact remainder, preserve legacy plans, and never deduct down payments on plan save to avoid double charging.

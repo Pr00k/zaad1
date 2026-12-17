@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { computeNext, localDateStr, type Repeat, type Unit } from "./reminders";
 import { allocateAmount } from "./allocation";
 import { snapshotSchema } from "./sync-schema";
-import { nextInstallmentIndex, type Installment } from "./installments";
+import { installmentPaymentAmount, installmentSchedule, nextInstallmentIndex, type Installment } from "./installments";
 export type { Installment } from "./installments";
 
 export type Currency = string;
@@ -187,9 +187,16 @@ export const useZad = create<State>()(
       saveInstallment(input) {
         const existing = get().installments.find((p) => p.id === input.id);
         const plan = { id: uid(), name: "", amount: 0, months: 1, firstMonth: localDateStr().slice(0, 7), dueDay: 1, reminderDays: 1, vaultId: "all", createdAt: Date.now(), ...existing, ...input, payments: existing?.payments ?? [], notified: existing?.notified ?? [] };
+        if (plan.totalAmount !== undefined) {
+          const schedule = installmentSchedule(plan.totalAmount, plan.downPayment ?? 0, plan.amount);
+          if (!schedule) return { ok: false, error: "invalidInstallment" };
+          plan.months = schedule.months;
+          plan.totalAmount = r2(plan.totalAmount);
+          plan.downPayment = r2(plan.downPayment ?? 0);
+        }
         const parsed = snapshotSchema.shape.installments.unwrap().element.safeParse(plan);
         if (!parsed.success || !plan.name.trim() || r2(plan.amount) <= 0 || !Number.isFinite(plan.amount * plan.months) || (plan.vaultId !== "all" && !get().vaults.some((v) => v.id === plan.vaultId))) return { ok: false, error: "invalidInstallment" };
-        if (existing?.payments.length && (plan.amount !== existing.amount || plan.months !== existing.months || plan.firstMonth !== existing.firstMonth || plan.dueDay !== existing.dueDay)) return { ok: false, error: "invalidInstallment" };
+        if (existing?.payments.length && (plan.amount !== existing.amount || plan.months !== existing.months || plan.firstMonth !== existing.firstMonth || plan.dueDay !== existing.dueDay || plan.totalAmount !== existing.totalAmount || plan.downPayment !== existing.downPayment)) return { ok: false, error: "invalidInstallment" };
         const value = { ...parsed.data, name: plan.name.trim(), amount: r2(plan.amount), notified: existing && (existing.reminderDays !== plan.reminderDays || existing.firstMonth !== plan.firstMonth || existing.dueDay !== plan.dueDay) ? [] : plan.notified };
         set((s) => ({ installments: existing ? s.installments.map((p) => p.id === existing.id ? value : p) : [...s.installments, value] }));
         return { ok: true };
@@ -200,10 +207,12 @@ export const useZad = create<State>()(
         if (!plan || nextInstallmentIndex(plan) !== index) return { ok: false, error: "alreadyPaid" };
         const source = sourceId ?? plan.vaultId;
         if (source !== "all" && !get().vaults.some((v) => v.id === source)) return { ok: false, error: "insufficient" };
-        const funding = fundingAllocations(get().vaults, source, plan.amount);
+        const amount = installmentPaymentAmount(plan, index);
+        if (amount <= 0) return { ok: false, error: "invalidInstallment" };
+        const funding = fundingAllocations(get().vaults, source, amount);
         if (!funding.ok) return funding;
-        const tx: Tx = { id: uid(), type: "expense", amount: plan.amount, note: plan.name, date, vaultId: source === "all" ? null : source, allocations: funding.allocations, installmentId: id, installmentIndex: index, createdAt: Date.now() };
-        set((s) => ({ vaults: deductAllocations(s.vaults, funding.allocations), txs: [tx, ...s.txs], installments: s.installments.map((p) => p.id === id ? { ...p, payments: [...p.payments, { index, txId: tx.id, date, amount: plan.amount }] } : p) }));
+        const tx: Tx = { id: uid(), type: "expense", amount, note: plan.name, date, vaultId: source === "all" ? null : source, allocations: funding.allocations, installmentId: id, installmentIndex: index, createdAt: Date.now() };
+        set((s) => ({ vaults: deductAllocations(s.vaults, funding.allocations), txs: [tx, ...s.txs], installments: s.installments.map((p) => p.id === id ? { ...p, payments: [...p.payments, { index, txId: tx.id, date, amount }] } : p) }));
         return { ok: true };
       },
       markInstallmentNotified(id, index) { set((s) => ({ installments: s.installments.map((p) => p.id === id ? { ...p, notified: [...new Set([...p.notified, index])] } : p) })); },

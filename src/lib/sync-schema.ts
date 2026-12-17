@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { installmentSchedule } from "./installments";
 
 const finite = z.number().finite();
 export const snapshotSchema = z.object({
@@ -11,7 +12,11 @@ export const snapshotSchema = z.object({
     reminderDays: finite.int().min(0), vaultId: z.string(), createdAt: finite,
     payments: z.array(z.object({ index: finite.int().min(0), txId: z.string(), date: z.string(), amount: finite.positive() })),
     notified: z.array(finite.int().min(0)),
-  })).default([]),
+    totalAmount: finite.positive().optional(), downPayment: finite.min(0).optional(),
+  }).refine((p) => p.totalAmount === undefined
+    ? p.downPayment === undefined
+    : installmentSchedule(p.totalAmount, p.downPayment ?? 0, p.amount)?.months === p.months,
+    { message: "Invalid installment schedule" })).default([]),
   reminders: z.array(z.object({ id: z.string(), title: z.string(), date: z.string(), time: z.string(), repeat: z.enum(["once", "daily", "weekly", "weekdays", "monthly", "yearly", "interval"]), intervalValue: finite, intervalUnit: z.enum(["minutes", "hours", "days", "weeks", "months"]), goalId: z.string().nullable(), enabled: z.boolean(), sound: z.string(), snoozeMin: finite, vibrate: z.boolean(), nextAt: finite.nullable(), lastFired: finite.optional() })),
   settings: z.object({ name: z.string(), currency: z.string(), lang: z.string() }),
 });
