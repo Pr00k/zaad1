@@ -5,6 +5,8 @@ import { useT } from "@/lib/i18n";
 import { useMoney, useZad } from "@/lib/store";
 import { localDateStr } from "@/lib/reminders";
 import { Field, Modal, inputCls, vaultName } from "./ui";
+import { ReceiptScanner } from "./ReceiptScanner";
+import { receiptHundredths } from "@/lib/receipt";
 
 export function TxForm({ type, open, onOpenChange }: { type: "income" | "expense"; open: boolean; onOpenChange: (o: boolean) => void }) {
   const { t } = useT();
@@ -30,6 +32,12 @@ export function TxForm({ type, open, onOpenChange }: { type: "income" | "expense
   return (
     <Modal open={open} onOpenChange={onOpenChange} title={type === "income" ? t.addIncome : t.addExpense}>
       <form onSubmit={submit} className="flex flex-col gap-4">
+        {type === "expense" && open && <ReceiptScanner onApply={(receipt) => {
+          const hundredths = receiptHundredths(receipt.amount);
+          if (hundredths !== null) setAmount((hundredths / 100).toFixed(2));
+          if (receipt.merchant) setNote(receipt.merchant);
+          if (receipt.date) setDate(receipt.date);
+        }} />}
         <Field label={t.amount}>
           <input autoFocus inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={`${inputCls} h-14 font-display text-2xl`} placeholder="0" />
         </Field>
