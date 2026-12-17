@@ -24,7 +24,7 @@ export const scanReceipt = createServerFn({ method: "POST" })
       for await (const event of stream) {
         if (event.type === "response.output_text.delta") text += event.delta;
         if (event.type === "response.completed") completed = true;
-        if (event.type === "response.refusal.delta" || event.type === "response.failed" || event.type === "response.incomplete") refused = true;
+        if (event.type === "response.refusal.delta" || event.type === "response.incomplete") refused = true;
       }
       if (!completed || refused) return { ok: false as const, error: "receiptScanError" as const };
       const parsed = receiptResultSchema.safeParse(JSON.parse(text));

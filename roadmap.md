@@ -21,5 +21,5 @@
 - [x] Keep all seven weekday names visible and mark the current day without replacing its name
 - [x] Add automatic and manually triggered GitHub Actions APK builds with downloadable artifacts, preserving existing app features
 
-- [ ] Add consent-based authenticated receipt scanning with editable review and unchanged financial save rules
-- [ ] Verify scanner security, tests, phone layout and documented published/native update limits
+- [x] Add consent-based authenticated receipt scanning with editable review and unchanged financial save rules
+- [x] Verify scanner security, tests, phone layout and documented published/native update limits

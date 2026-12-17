@@ -21,3 +21,5 @@
 - Keep native Capacitor dependencies and generated Android/iOS projects isolated in mobile; the shell loads the HTTPS published app because SSR and MCP require hosted server execution. Never embed private credentials or weaken WebView transport security.
 - Use manifest-only home-screen installation; do not add an offline service worker without explicit offline-shell requirements.
 - Build Android CI from the isolated mobile lockfile and Gradle wrapper, syncing only Android and uploading a debug-signed APK; this preserves hosted features without requiring production signing secrets.
+- Receipt scanning uses an authenticated server function with validated image/consent and streamed structured AI output; keep the editable review separate from financial writes to prevent unintended deductions.
+- Receipt images are resized locally and sent only after explicit provider consent, never persisted; currency mismatches must not copy amounts or convert money implicitly.
